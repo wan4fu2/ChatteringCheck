@@ -1,0 +1,8 @@
+/test-output/
+*.exe
+*.csv
+*.pdb
+*.zip
+/.vs/
+/bin/
+/obj/

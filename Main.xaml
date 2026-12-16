@@ -1,0 +1,243 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Chattering Check  •  左ボタン測定" Width="990" Height="824"
+        MinHeight="500" MinWidth="870" WindowStartupLocation="CenterScreen"
+        FontFamily="Segoe UI, Yu Gothic UI" FontSize="14" Foreground="#192E47"
+        Background="#F2F5F9" TextOptions.TextFormattingMode="Display" UseLayoutRounding="True">
+  <Window.Resources>
+    <SolidColorBrush x:Key="Muted" Color="#536B81"/>
+    <Style TargetType="RadioButton">
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RadioButton">
+            <Border Name="Tab" Background="Transparent" Padding="0,7" BorderThickness="1" BorderBrush="Transparent" CornerRadius="7">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Tab" Property="Background" Value="#F2F6FB"/></Trigger>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Tab" Property="Background" Value="#E3EEFF"/>
+                <Setter Property="Foreground" Value="#114FAF"/>
+                <Setter Property="FontWeight" Value="Bold"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Tab" Property="BorderBrush" Value="#5688CA"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="Button">
+      <Setter Property="Background" Value="White"/>
+      <Setter Property="Foreground" Value="#234265"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Padding" Value="15,8"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border Name="Box" Background="{TemplateBinding Background}" CornerRadius="7"
+                    BorderBrush="#CCD9E6" BorderThickness="1" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="#1673EE"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="#1673EE"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="Box" Property="Opacity" Value="0.75"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Box" Property="Opacity" Value="0.5"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Card" TargetType="Border">
+      <Setter Property="Background" Value="White"/>
+      <Setter Property="CornerRadius" Value="12"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="BorderBrush" Value="#DEE6EF"/>
+      <Setter Property="Padding" Value="18,14"/>
+    </Style>
+    <Style x:Key="Heading" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="17"/>
+      <Setter Property="FontWeight" Value="Bold"/>
+    </Style>
+    <Style x:Key="Number" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="29"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style x:Key="Note" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+  </Window.Resources>
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Background="#F2F5F9">
+    <Grid x:Name="Layout" Margin="22,16">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*" MinHeight="165"/>
+      </Grid.RowDefinitions>
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+          <Button x:Name="Undo" Content="1 回戻す" ToolTip="直近の測定を取り消す (Ctrl+Z)"/>
+          <Button x:Name="Clear" Content="リセット" Margin="8,0"/>
+          <Button x:Name="Save" Content="CSV 保存" Background="#183859" Foreground="White"/>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <Path Stroke="#1463DD" StrokeThickness="3" StrokeLineJoin="Round" VerticalAlignment="Center"
+                Data="M0 18 H7 V2 H15 V18 H21 V9 H26 V18 H34"/>
+          <TextBlock Text="左ボタン測定" Margin="12,0" FontSize="24" FontWeight="Bold"/>
+          <ComboBox x:Name="SourceMode" Width="200" VerticalAlignment="Center" SelectedIndex="0" Padding="9,5"
+                    AutomationProperties.Name="測定する入力" ToolTip="測定履歴はモード別に保持します">
+            <ComboBoxItem Content="マウス入力（調査用）"/>
+            <ComboBoxItem Content="アプリ入力（効果確認）"/>
+          </ComboBox>
+        </StackPanel>
+      </DockPanel>
+      <StackPanel Grid.Row="1">
+      <Border Style="{StaticResource Card}" Padding="4" Margin="0,12,0,0">
+        <UniformGrid Columns="3">
+          <RadioButton x:Name="Single" IsChecked="True" Content="シングルクリック"/>
+          <RadioButton x:Name="Double" Content="ダブルクリック"/>
+          <RadioButton x:Name="Drag" Content="ドラッグ"/>
+        </UniformGrid>
+      </Border>
+      <Border x:Name="Warning" CornerRadius="6" Background="#FFF1D4" Padding="12,7" Margin="0,10,0,0">
+        <TextBlock x:Name="WarningText" Foreground="#78430C" TextWrapping="Wrap" FontSize="13"
+          Text="ChatteringCanceler が起動中です。補正の影響を避けるため、測定中は一時終了し、測定後に再起動してください。"/>
+      </Border>
+      </StackPanel>
+      <Grid Grid.Row="2" Margin="0,14,0,12">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="1.13*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+        <Border x:Name="Pad" Background="#1459C8" CornerRadius="12" Cursor="Hand" MinHeight="208">
+          <Grid>
+            <Grid x:Name="DragTrack" Visibility="Collapsed" IsHitTestVisible="False">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="3*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+              <Border CornerRadius="12,0,0,12" Background="#35FFFFFF">
+                <TextBlock Text="開始" Foreground="White" FontWeight="Bold" FontSize="17" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+              </Border>
+              <Border Grid.Column="2" CornerRadius="0,12,12,0" Background="#408FF3E3">
+                <TextBlock Text="ゴール" Foreground="White" FontWeight="Bold" FontSize="17" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+              </Border>
+              <Border Grid.ColumnSpan="3" Margin="0,0,0,36" VerticalAlignment="Bottom" Height="3" Background="#40FFFFFF"/>
+              <Ellipse Grid.ColumnSpan="3" x:Name="Marker" Fill="#98FFE2" Width="18" Height="18"
+                       HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="0,0,0,29"/>
+            </Grid>
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+              <Viewbox x:Name="Arrow" Height="30" Visibility="Collapsed">
+                <Path Data="M0 14 H68 M54 1 L68 14 L54 27" Stroke="#98FFE2" StrokeThickness="4" StrokeLineJoin="Round"/>
+              </Viewbox>
+              <Canvas x:Name="MouseIcon" Width="35" Height="48">
+                <Rectangle Width="35" Height="48" RadiusX="17" RadiusY="17" Stroke="White" StrokeThickness="2"/>
+                <Path Data="M 4,19 L 4,16 A 13,13 0 0 1 16,4 L16,19 Z" Fill="#8FF3E3"/>
+                <Path Data="M 0,21 H35 M17.5,0 V21" Stroke="White" StrokeThickness="2"/>
+              </Canvas>
+              <TextBlock x:Name="Prompt" HorizontalAlignment="Center" FontWeight="Bold" FontSize="23"
+                         Foreground="White" Margin="0,10,0,4" Text="ここを左クリック"/>
+              <TextBlock x:Name="Instruction" Text="約 1 秒おきに 1 回ずつ。まずは 50 回が目安です" HorizontalAlignment="Center" Foreground="White"/>
+            </StackPanel>
+            <Border Background="#35FFFFFF" Height="4" VerticalAlignment="Bottom" CornerRadius="2" Margin="18,0,18,14">
+              <Border x:Name="Progress" Background="#93F5E1" CornerRadius="2"/>
+            </Border>
+          </Grid>
+        </Border>
+        <UniformGrid Grid.Column="1" Columns="2" Rows="2" Margin="4,-4,-4,-4">
+          <Border Style="{StaticResource Card}" Margin="4"><StackPanel VerticalAlignment="Center">
+            <TextBlock Text="測定回数" Foreground="{StaticResource Muted}"/>
+            <TextBlock x:Name="Total" Style="{StaticResource Number}" Text="0 回"/>
+          </StackPanel></Border>
+          <Border Style="{StaticResource Card}" Margin="4"><StackPanel VerticalAlignment="Center">
+            <TextBlock x:Name="RateTitle" Text="チャタリング疑い" Foreground="{StaticResource Muted}"/>
+            <TextBlock x:Name="Rate" Style="{StaticResource Number}" Foreground="#BC481B" Text="—"/>
+          </StackPanel></Border>
+          <Border Style="{StaticResource Card}" Margin="4"><StackPanel VerticalAlignment="Center">
+            <TextBlock x:Name="ExtraTitle" Text="余分なクリック" Foreground="{StaticResource Muted}"/>
+            <TextBlock x:Name="Extra" Style="{StaticResource Number}" Text="0 回"/>
+          </StackPanel></Border>
+          <Border Style="{StaticResource Card}" Margin="4">
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock x:Name="LongestTitle" Text="最長の再押下間隔" Foreground="{StaticResource Muted}"/>
+              <TextBlock x:Name="Longest" Style="{StaticResource Number}" Text="—"/>
+            </StackPanel>
+          </Border>
+        </UniformGrid>
+      </Grid>
+      <Border Grid.Row="3" Style="{StaticResource Card}">
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="1.13*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+          <StackPanel x:Name="Simulate" Margin="0,0,22,0">
+            <DockPanel>
+              <TextBlock x:Name="Threshold" DockPanel.Dock="Right" Foreground="#1459C8" Style="{StaticResource Heading}" Text="90 ms"/>
+              <TextBlock Style="{StaticResource Heading}" Text="ハイブリッド方式の比較"/>
+            </DockPanel>
+            <Slider x:Name="Delay" Minimum="1" Maximum="100" Value="90" TickFrequency="1" IsSnapToTickEnabled="True"
+                    IsMoveToPointEnabled="True" Margin="0,12,0,8" AutomationProperties.Name="比較時間 (ms)"/>
+            <TextBlock x:Name="Coverage" FontWeight="SemiBold" TextWrapping="Wrap"/>
+            <TextBlock x:Name="ComparisonNote" Style="{StaticResource Note}" Margin="0,4,0,0"/>
+          </StackPanel>
+          <StackPanel x:Name="Verify" Visibility="Collapsed" Margin="0,0,22,0">
+            <TextBlock Style="{StaticResource Heading}" Text="アプリに届いた入力を測定中"/>
+            <TextBlock Margin="0,7,0,5" TextWrapping="Wrap" Text="ChatteringCanceler を有効にし、調査時と同じペースで操作してください。"/>
+            <TextBlock Style="{StaticResource Note}" Text="クリックが丸ごと消えた場合は検出できません。押した回数と測定回数も比べてください。"/>
+          </StackPanel>
+          <Border Grid.Column="1" BorderThickness="1,0,0,0" BorderBrush="#DFE7F1" Padding="18,0,0,0">
+            <StackPanel>
+              <TextBlock x:Name="AdviceTitle" Style="{StaticResource Heading}" Text="設定の目安"/>
+              <TextBlock x:Name="Advice" Margin="0,7,0,0" TextWrapping="Wrap"/>
+              <TextBlock x:Name="Caution" Style="{StaticResource Note}" Margin="0,5,0,0" Text="値を上げると、ボタンを離したときの反応が遅くなります。"/>
+            </StackPanel>
+          </Border>
+        </Grid>
+      </Border>
+      <DockPanel Grid.Row="4" Margin="2,14,2,8">
+        <TextBlock x:Name="Summary" DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource Note}"/>
+        <TextBlock Style="{StaticResource Heading}" Text="測定履歴"/>
+        <CheckBox x:Name="OnlySplit" Content="疑いのみ" Margin="18,0,0,0" VerticalAlignment="Center"/>
+      </DockPanel>
+      <Border Grid.Row="5" Style="{StaticResource Card}" Padding="0,10" VerticalAlignment="Top" MinHeight="165">
+        <Grid>
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <Grid Margin="16,0,20,8" TextElement.Foreground="{StaticResource Muted}" TextElement.FontSize="13">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="56"/><ColumnDefinition Width="92"/><ColumnDefinition Width="100"/>
+              <ColumnDefinition Width="*"/><ColumnDefinition Width="1.1*"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="回"/><TextBlock Grid.Column="1" Text="判定"/><TextBlock Grid.Column="2" Text="押下数"/>
+            <TextBlock x:Name="TimeHeader" Grid.Column="3" Text="押していた時間  (ms)"/>
+            <TextBlock Grid.Column="4" Text="離してから再押下まで  (ms)"/>
+          </Grid>
+          <!-- Five visible rows at 28 device-independent units each. -->
+          <ListBox Grid.Row="1" x:Name="History" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                   VirtualizingStackPanel.VirtualizationMode="Recycling"
+                   HorizontalContentAlignment="Stretch" ScrollViewer.VerticalScrollBarVisibility="Auto" Height="140">
+            <ListBox.ItemContainerStyle>
+              <Style TargetType="ListBoxItem">
+                <Setter Property="Height" Value="28"/>
+                <Setter Property="Padding" Value="14,0"/>
+                <Setter Property="VerticalContentAlignment" Value="Center"/>
+                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+              </Style>
+            </ListBox.ItemContainerStyle>
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <Grid ToolTip="{Binding Detail}">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="56"/><ColumnDefinition Width="92"/><ColumnDefinition Width="100"/>
+                    <ColumnDefinition Width="*"/><ColumnDefinition Width="1.1*"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="{Binding Index}"/>
+                  <TextBlock Grid.Column="1" Text="{Binding Result}" Foreground="{Binding Color}" FontWeight="SemiBold"/>
+                  <TextBlock Grid.Column="2" Text="{Binding Count}"/>
+                  <TextBlock Grid.Column="3" Text="{Binding Holds}" TextTrimming="CharacterEllipsis"/>
+                  <TextBlock Grid.Column="4" Text="{Binding Gaps}" TextTrimming="CharacterEllipsis"/>
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <TextBlock Grid.Row="1" x:Name="Empty" Text="ここに 1 回ごとの測定結果が表示されます" HorizontalAlignment="Center"
+                     VerticalAlignment="Center" Foreground="{StaticResource Muted}"/>
+          <TextBlock x:Name="Footer" Grid.Row="2" Style="{StaticResource Note}" Margin="16,8,16,0"
+                     Text="離してから 400 ms 未満の再押下は同じ操作に含め、チャタリングの疑いとして数えます。意図的な連打は避けてください。"/>
+        </Grid>
+      </Border>
+    </Grid>
+  </ScrollViewer>
+</Window>
