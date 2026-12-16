@@ -1,6 +1,6 @@
 # Chattering Check v0.5.0
 
-マウスのボタン(左)のシングルクリック、ダブルクリック、ドラッグを測る Windows 用のツールです。ChatteringCanceler (https://www.vector.co.jp/soft/winnt/util/se455786.html) のハイブリッド方式を調整するときに使えます。
+マウスのボタン(左)のシングルクリック、ダブルクリック、ドラッグのチャタリングを測る Windows 用のツールです。ChatteringCanceler (https://www.vector.co.jp/soft/winnt/util/se455786.html) のハイブリッド方式を調整するときに使えます。
 
 ## ダウンロード
 
